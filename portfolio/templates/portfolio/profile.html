@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+.profile-container {
+  padding: 2rem;
+  max-width: 900px;
+  margin: auto;
+  position: relative;
+}
+
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+.profile-pic {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 1.5rem;
+  border: 4px solid var(--accent1-color);
+  box-shadow: 0 0 30px rgba(0, 206, 255, 0.3);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  z-index: 1;
+}
+
+.profile-pic::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--accent1-color), var(--accent2-color));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.profile-pic:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 40px rgba(0, 206, 255, 0.5);
+}
+
+.profile-pic:hover::before {
+  opacity: 0.3;
+}
+
+.profile-edit-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: linear-gradient(135deg, rgba(0, 206, 255, 0.2), rgba(108, 92, 231, 0.2));
+  backdrop-filter: blur(5px);
+  border: 1px solid var(--accent1-color);
+  color: var(--accent1-color);
+  padding: 0.6rem 1.2rem;
+  border-radius: 30px;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Ink Free', sans-serif;
+  letter-spacing: 1px;
+  z-index: 2;
+}
+
+.profile-edit-btn:hover {
+  background: linear-gradient(135deg, rgba(0, 206, 255, 0.3), rgba(108, 92, 231, 0.3));
+  transform: translateY(-3px);
+  box-shadow: 0 5px 20px rgba(0, 206, 255, 0.3);
+  color: white;
+}
+
+.profile-section {
+  background: rgba(30, 42, 74, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid rgba(108, 92, 231, 0.3);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 8px 32px rgba(10, 25, 47, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--accent1-color), var(--accent2-color));
+}
+
+.profile-section:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 40px rgba(0, 206, 255, 0.2);
+  border-color: var(--accent1-color);
+}
+
+.section-title {
+  color: var(--accent1-color);
+  margin-bottom: 1.5rem;
+  font-size: 1.4rem;
+  position: relative;
+  padding-bottom: 0.5rem;
+  font-family: 'Forte', sans-serif;
+  letter-spacing: 1px;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 50px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent1-color), var(--accent2-color));
+  border-radius: 3px;
+}
+
+.badge {
+  background: rgba(108, 92, 231, 0.2);
+  color: var(--accent1-color);
+  padding: 0.6em 1.2em;
+  margin: 0.5em;
+  border-radius: 20px;
+  display: inline-block;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+  border: 1px solid var(--border-color);
+  font-family: 'Segoe Print', sans-serif;
+}
+
+.badge:hover {
+  background: rgba(0, 206, 255, 0.3);
+  color: var(--text-primary);
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 206, 255, 0.2);
+}
+
+.social-links {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 30px;
+  background: rgba(108, 92, 231, 0.15);
+  border: 1px solid var(--border-color);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Lucida Handwriting', sans-serif;
+}
+
+.social-link:hover {
+  background: linear-gradient(135deg, rgba(0, 206, 255, 0.2), rgba(108, 92, 231, 0.2));
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 206, 255, 0.2);
+  color: var(--accent1-color);
+  border-color: var(--accent1-color);
+}
+
+.profession {
+  font-size: 1.3rem;
+  color: var(--accent2-color);
+  margin-bottom: 1rem;
+  font-weight: 500;
+  font-family: 'Forte', sans-serif;
+  letter-spacing: 1px;
+}
+
+.profile_username {
+  font-size: 2rem;
+  color: var(--accent1-color);
+  margin-bottom: 0.5rem;
+  font-family: 'Forte', sans-serif;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(0, 206, 255, 0.3);
+}
+
+.about-me {
+  line-height: 1.8;
+  color: var(--text-primary);
+  opacity: 0.9;
+  font-size: 1.05rem;
+  font-family: 'Segoe Print', sans-serif;
+}
+
+.empty-message {
+  color: var(--text-secondary);
+  font-style: italic;
+  font-family: 'Lucida Handwriting', sans-serif;
+}
+
+.cyber-grid-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(rgba(26, 26, 46, 0.9), rgba(26, 26, 46, 0.9)),
+    url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M0 0h100v100H0z" fill="none"/><path d="M0 0h1v100H0zM0 0h100v1H0z" stroke="%2300ceff" stroke-width="0.5" opacity="0.1"/></svg>');
+  z-index: -1;
+  opacity: 0.3;
+}
+
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 1.5rem;
+  }
+  
+  .profile-pic {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .social-links {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .social-link {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+</style>
+
+<div class="profile-container animate__animated animate__fadeIn">
+  <!-- Cyberpunk grid background -->
+  <div class="cyber-grid-bg"></div>
+  
+  <div class="profile-header">
+    {% if user.is_authenticated and user.id == profile_user.id %}
+    <a href="{% url 'edit_profile' %}" class="profile-edit-btn">
+      <i class="fas fa-edit"></i> EDIT PROFILE
+    </a>
+    {% endif %}
+    {% if profile_user.profile_pic %}
+      <img src="{{ profile_user.profile_pic.url }}" alt="Profile Picture" class="profile-pic">
+    {% else %}
+      <img src="https://ui-avatars.com/api/?name={{ profile_user.username }}&background=random&size=150" alt="Profile" class="profile-pic">
+    {% endif %}
+    
+    <h1 class="profile_username">{{ profile_user.username }}</h1>
+    
+    {% if profile_user.profession %}
+      <div class="profession">{{ profile_user.profession }}</div>
+    {% endif %}
+  </div>
+
+  {% if profile_user.about_me %}
+    <div class="profile-section">
+      <h3 class="section-title"><i class="fas fa-user-astronaut me-2"></i>ABOUT ME</h3>
+      <p class="about-me">{{ profile_user.about_me }}</p>
+    </div>
+  {% endif %}
+
+  <div class="profile-section">
+    <h3 class="section-title"><i class="fas fa-star me-2"></i>SKILLS</h3>
+    {% if profile_user.skill_list %}
+      <div>
+        {% for skill in profile_user.skill_list %}
+          <span class="badge">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-message">No skills added yet</p>
+    {% endif %}
+  </div>
+
+  <div class="profile-section">
+    <h3 class="section-title"><i class="fas fa-microchip me-2"></i>TECHNOLOGIES</h3>
+    {% if profile_user.tech_list %}
+      <div>
+        {% for tech in profile_user.tech_list %}
+          <span class="badge">{{ tech }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-message">No technologies listed</p>
+    {% endif %}
+  </div>
+
+  <div class="profile-section">
+    <h3 class="section-title"><i class="fas fa-share-alt me-2"></i>SOCIAL LINKS</h3>
+    <p class="empty-message">Connect with me elsewhere</p>
+    {% if profile_user.github or profile_user.linkedin or profile_user.twitter or profile_user.personal_website %}
+      <div class="social-links">
+        {% if profile_user.github %}
+          <a href="{{ profile_user.github }}" target="_blank" class="social-link">
+            <i class="fab fa-github"></i> GitHub
+          </a>
+        {% endif %}
+        {% if profile_user.linkedin %}
+          <a href="{{ profile_user.linkedin }}" target="_blank" class="social-link">
+            <i class="fab fa-linkedin"></i> LinkedIn
+          </a>
+        {% endif %}
+        {% if profile_user.twitter %}
+          <a href="{{ profile_user.twitter }}" target="_blank" class="social-link">
+            <i class="fab fa-twitter"></i> Twitter
+          </a>
+        {% endif %}
+        {% if profile_user.personal_website %}
+          <a href="{{ profile_user.personal_website }}" target="_blank" class="social-link">
+            <i class="fas fa-globe"></i> Website
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Animate profile elements on load
+  gsap.from(".profile-header", {
+    y: -40,
+    opacity: 0,
+    duration: 0.8,
+    ease: "power2.out"
+  });
+  
+  gsap.from(".profile-section", {
+    y: 50,
+    opacity: 0,
+    duration: 0.6,
+    stagger: 0.15,
+    delay: 0.3,
+    ease: "back.out(1)"
+  });
+  
+  // Floating animation for profile picture
+  gsap.to(".profile-pic", {
+    y: -5,
+    duration: 3,
+    repeat: -1,
+    yoyo: true,
+    ease: "sine.inOut"
+  });
+  
+  // Animate badges on hover
+  const badges = document.querySelectorAll('.badge');
+  badges.forEach(badge => {
+    badge.addEventListener('mouseenter', () => {
+      gsap.to(badge, {
+        y: -5,
+        duration: 0.3,
+        ease: "power2.out"
+      });
+    });
+    badge.addEventListener('mouseleave', () => {
+      gsap.to(badge, {
+        y: 0,
+        duration: 0.3,
+        ease: "power2.out"
+      });
+    });
+  });
+  
+  // Animate social links
+  const socialLinks = document.querySelectorAll('.social-link');
+  socialLinks.forEach((link, index) => {
+    gsap.from(link, {
+      x: -30,
+      opacity: 0,
+      duration: 0.5,
+      delay: index * 0.1,
+      ease: "power2.out"
+    });
+  });
+  
+  // Pulsing glow effect for edit button
+  gsap.to(".profile-edit-btn", {
+    boxShadow: "0 0 15px rgba(0, 206, 255, 0.5)",
+    duration: 2,
+    repeat: -1,
+    yoyo: true,
+    ease: "sine.inOut"
+  });
+});
+</script>
+{% endblock %}

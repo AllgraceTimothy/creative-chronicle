@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  .about-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .about-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+    padding: 1.5rem 0;
+  }
+  
+  .about-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(0, 206, 255, 0.1), transparent 70%);
+    z-index: -1;
+  }
+  
+  .about-title {
+    font-size: 2.5rem;
+    background: linear-gradient(45deg, var(--accent1-color), var(--accent2-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 1rem;
+    display: inline-block;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    font-family: 'Forte', sans-serif;
+  }
+  
+  .about-intro {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+    opacity: 0.9;
+    margin: 0 auto 2.5rem;
+    max-width: 650px;
+    position: relative;
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  .about-intro::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent1-color), var(--accent2-color));
+    margin: 1.5rem auto 0;
+    border-radius: 2px;
+  }
+  
+  .feature-section {
+    background: rgba(30, 42, 74, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 14px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border-color);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 6px 25px rgba(10, 25, 47, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .feature-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--accent1-color), var(--accent2-color));
+  }
+  
+  .feature-section:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 35px rgba(0, 206, 255, 0.2);
+    border-color: rgba(0, 206, 255, 0.5);
+  }
+  
+  .section-title {
+    color: var(--accent1-color);
+    font-size: 1.6rem;
+    margin-bottom: 1.2rem;
+    position: relative;
+    display: inline-block;
+    font-family: 'Forte', sans-serif;
+  }
+  
+  .section-title i {
+    margin-right: 10px;
+    color: var(--accent2-color);
+  }
+  
+  .section-content {
+    line-height: 1.8;
+    color: var(--text-primary);
+    opacity: 0.9;
+    font-size: 1rem;
+    position: relative;
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  .section-content::first-letter {
+    font-size: 1.4em;
+    color: var(--accent1-color);
+    font-weight: bold;
+    margin-right: 2px;
+    line-height: 1;
+  }
+  
+  .cta-container {
+    text-align: center;
+    margin-top: 3rem;
+    position: relative;
+  }
+  
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 0.8rem 2rem;
+    background: linear-gradient(45deg, var(--accent1-color), var(--accent2-color));
+    color: var(--primary-color);
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 6px 20px rgba(0, 206, 255, 0.3);
+    position: relative;
+    overflow: hidden;
+    border: none;
+    font-size: 1rem;
+    font-family: 'Ink Free', sans-serif;
+  }
+  
+  .cta-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: 0.5s;
+  }
+  
+  .cta-button:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 12px 30px rgba(0, 206, 255, 0.4);
+    color: white;
+  }
+  
+  .cta-button:hover::before {
+    left: 100%;
+  }
+  
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    margin-top: 1.5rem;
+  }
+  
+  .feature-item {
+    background: rgba(30, 42, 74, 0.4);
+    border-radius: 10px;
+    padding: 1.2rem;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+  }
+  
+  .feature-item:hover {
+    background: rgba(0, 206, 255, 0.05);
+    border-color: var(--accent1-color);
+    transform: translateY(-4px);
+  }
+  
+  .feature-icon {
+    font-size: 1.8rem;
+    color: var(--accent1-color);
+    margin-bottom: 0.8rem;
+  }
+  
+  .feature-item h4 {
+    color: var(--text-primary);
+    margin-bottom: 0.6rem;
+    font-family: 'Lucida Handwriting', sans-serif;
+  }
+  
+  .feature-item p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  @media (max-width: 768px) {
+    .about-container {
+      padding: 1.2rem;
+    }
+    
+    .about-title {
+      font-size: 2rem;
+    }
+    
+    .feature-section {
+      padding: 1.2rem;
+    }
+    
+    .section-title {
+      font-size: 1.4rem;
+    }
+    
+    .feature-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="about-container">
+  <div class="about-header animate__animated animate__fadeIn">
+    <h1 class="about-title">About Creative Chronicle</h1>
+    <p class="about-intro">
+      Welcome to Creative Chronicle! This isn't just another portfolio; it's your dynamic space to truly live out and share the incredible journey of your creative endeavors. We believe every project, big or small, deserves to have its story told—from that initial spark of an idea to its most recent breakthroughs.
+    </p>
+  </div>
+  
+  <div class="feature-section">
+    <h2 class="section-title"><i class="fas fa-seedling"></i> Your Projects, Your Evolution</h2>
+    <p class="section-content">
+      At its heart, Creative Chronicle is all about celebrating the process. We've built this platform to be the ultimate home for your work, whether you're deep in the world of design, hammering out code, crafting compelling narratives, or bringing tangible creations to life. Each of your projects gets its own dedicated spotlight, letting you dive deep into its core and truly appreciate its unique development.
+    </p>
+    
+    <div class="feature-grid">
+      <div class="feature-item">
+        <div class="feature-icon">
+          <i class="fas fa-paint-brush"></i>
+        </div>
+        <h4>Design</h4>
+        <p>Showcase your visual creations from concept to final product</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <i class="fas fa-code"></i>
+        </div>
+        <h4>Development</h4>
+        <p>Document your coding projects and technical breakthroughs</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <i class="fas fa-pen-fancy"></i>
+        </div>
+        <h4>Writing</h4>
+        <p>Chronicle your writing process from draft to publication</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="feature-section">
+    <h2 class="section-title"><i class="fas fa-project-diagram"></i> Track Every Step</h2>
+    <p class="section-content">
+      What truly sets Creative Chronicle apart is its ability to capture the ongoing life of your work. When you kick off a new project, it gets its own fresh entry. But the magic happens as you progress: every new feature, every design tweak, every pivotal milestone can be easily logged and linked directly back to its original project. This means anyone exploring your work can effortlessly trace the entire lifecycle of an idea, watching it grow, transform, and reach new heights over time. It's a living, breathing testament to your dedication and innovation!
+    </p>
+  </div>
+  
+  <div class="feature-section">
+    <h2 class="section-title"><i class="fas fa-users"></i> Built for Collaboration, Shared with the World</h2>
+    <p class="section-content">
+      Creative Chronicle is lovingly maintained by a passionate duo, dedicated to bringing ideas to life and sharing the process. This ensures that every entry and update is thoughtfully curated and accurately reflects our collective progress and passion. While only we, the creators, have the power to add new projects or post updates, the entire platform is open for you, our audience, to explore. We wholeheartedly invite you to browse through our work, witness the progression firsthand, and find inspiration in our unfolding creative journey.
+    </p>
+  </div>
+  
+  <div class="cta-container">
+    <a href="{% url 'home' %}" class="cta-button animate__animated animate__pulse animate__infinite animate__slower">
+      <i class="fas fa-arrow-right me-2"></i>Explore Our Projects
+    </a>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Animate feature sections on scroll
+  const featureSections = document.querySelectorAll('.feature-section');
+  
+  featureSections.forEach((section, index) => {
+    gsap.from(section, {
+      y: 60,
+      opacity: 0,
+      duration: 0.7,
+      delay: index * 0.15,
+      scrollTrigger: {
+        trigger: section,
+        start: "top 85%",
+        toggleActions: "play none none none"
+      },
+      ease: "back.out(1)"
+    });
+  });
+  
+  // Animate header elements
+  gsap.from(".about-title", {
+    y: -20,
+    opacity: 0,
+    duration: 0.8,
+    ease: "power2.out"
+  });
+  
+  gsap.from(".about-intro", {
+    y: 20,
+    opacity: 0,
+    duration: 0.8,
+    delay: 0.3,
+    ease: "power2.out"
+  });
+  
+  // Animate feature grid items
+  const featureItems = document.querySelectorAll('.feature-item');
+  featureItems.forEach((item, index) => {
+    gsap.from(item, {
+      y: 40,
+      opacity: 0,
+      duration: 0.5,
+      delay: index * 0.1,
+      scrollTrigger: {
+        trigger: item,
+        start: "top 90%",
+        toggleActions: "play none none none"
+      },
+      ease: "power2.out"
+    });
+  });
+  
+  // Floating animation for CTA button
+  gsap.to(".cta-button", {
+    y: -3,
+    duration: 2,
+    repeat: -1,
+    yoyo: true,
+    ease: "sine.inOut"
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,393 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  .form-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 0;
+  }
+  
+  .form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(108, 92, 231, 0.3);
+  }
+  
+  .form-title {
+    font-size: 2rem;
+    color: var(--accent1-color);
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-family: 'Forte', sans-serif;
+    letter-spacing: 1px;
+  }
+  
+  .form-title i {
+    margin-right: 12px;
+    color: var(--accent2-color);
+  }
+  
+  .back-btn {
+    background: rgba(30, 42, 74, 0.6);
+    backdrop-filter: blur(5px);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+    border-radius: 50px;
+    padding: 0.6rem 1.5rem;
+    display: flex;
+    align-items: center;
+    font-family: 'Ink Free', sans-serif;
+  }
+  
+  .back-btn:hover {
+    background: rgba(0, 206, 255, 0.1);
+    color: var(--accent1-color);
+    border-color: var(--accent1-color);
+    transform: translateX(-3px);
+  }
+  
+  .form-flashcards {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .form-flashcard {
+    background: rgba(30, 42, 74, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 1.8rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 5px 20px rgba(0, 206, 255, 0.1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-flashcard::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--accent1-color), var(--accent2-color));
+  }
+
+  .form-flashcard:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 206, 255, 0.2);
+    border-color: var(--accent1-color);
+  }
+
+  .flashcard-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+  }
+
+  .flashcard-title {
+    font-size: 1.4rem;
+    color: var(--accent1-color);
+    margin: 0;
+    font-family: 'Forte', sans-serif;
+    flex-grow: 1;
+  }
+
+  .flashcard-icon {
+    font-size: 1.2rem;
+    color: var(--accent2-color);
+    transition: transform 0.3s ease;
+  }
+
+  .form-flashcard.active .flashcard-icon {
+    transform: rotate(180deg);
+  }
+
+  .flashcard-content {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .form-label {
+    color: var(--accent1-color);
+    margin-bottom: 0.5rem;
+    font-family: 'Lucida Handwriting', sans-serif;
+    font-size: 0.95rem;
+  }
+  
+  .form-control, .form-select {
+    background: rgba(30, 42, 74, 0.8);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    transition: all 0.3s ease;
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  .form-control:focus, .form-select:focus {
+    background: rgba(30, 42, 74, 0.9);
+    border-color: var(--accent1-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 206, 255, 0.2);
+    color: var(--text-primary);
+  }
+  
+  textarea.form-control {
+    min-height: 150px;
+    resize: vertical;
+  }
+  
+  .form-text {
+    color: var(--text-secondary) !important;
+    font-size: 0.85rem;
+    font-family: 'Lucida Handwriting', sans-serif;
+  }
+  
+  .file-upload-container {
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+  }
+  
+  .file-upload-container:hover {
+    border-color: var(--accent1-color);
+    background: rgba(0, 206, 255, 0.05);
+  }
+  
+  .file-upload-btn {
+    background: rgba(108, 92, 231, 0.2);
+    color: var(--accent1-color);
+    border: 1px solid var(--accent1-color);
+    border-radius: 8px;
+    padding: 0.7rem 1.5rem;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    font-family: 'Ink Free', sans-serif;
+  }
+  
+  .file-upload-btn:hover {
+    background: rgba(0, 206, 255, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 206, 255, 0.2);
+  }
+  
+  .submit-btn {
+    background: linear-gradient(45deg, var(--accent1-color), var(--accent2-color));
+    color: var(--primary-color);
+    border: none;
+    border-radius: 6px;
+    padding: 0.8rem 2.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 20px rgba(0, 206, 255, 0.3);
+    display: inline-flex;
+    align-items: center;
+    font-family: 'Ink Free', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  
+  .submit-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 206, 255, 0.4);
+    background: linear-gradient(45deg, var(--accent2-color), var(--accent1-color));
+  }
+  
+  /* Form validation */
+  .was-validated .form-control:invalid,
+  .form-control.is-invalid {
+    border-color: var(--accent3-color);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23ff3e4d'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23ff3e4d' stroke='none'/%3e%3c/svg%3e");
+  }
+  
+  .was-validated .form-control:invalid:focus,
+  .form-control.is-invalid:focus {
+    border-color: var(--accent3-color);
+    box-shadow: 0 0 0 0.25rem rgba(255, 62, 77, 0.25);
+  }
+  
+  .invalid-feedback {
+    color: var(--accent3-color);
+    font-size: 0.85rem;
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  @media (max-width: 768px) {
+    .form-container {
+      padding: 1.5rem;
+    }
+    
+    .form-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    
+    .form-title {
+      font-size: 1.8rem;
+    }
+    
+    .form-flashcard {
+      padding: 1.5rem;
+    }
+  }
+</style>
+
+<div class="form-container animate__animated animate__fadeIn">
+  <div class="form-header">
+    <h1 class="form-title">
+      <i class="fas fa-plus-circle"></i>ADD UPDATE FOR: {{ project.title }}
+    </h1>
+    <a href="{% url 'home' %}" class="back-btn">
+      <i class="fas fa-arrow-left me-2"></i> BACK TO PROJECT
+    </a>
+  </div>
+
+  <div class="form-flashcards">
+    <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+      {% csrf_token %}
+      
+      <!-- Update Information Flashcard -->
+      <div class="form-flashcard active">
+        <div class="flashcard-header" onclick="toggleFlashcard(this.parentElement)">
+          <h2 class="flashcard-title"><i class="fas fa-info-circle me-2"></i> UPDATE DETAILS</h2>
+          <i class="fas fa-chevron-down flashcard-icon"></i>
+        </div>
+        <div class="flashcard-content">
+          <div class="mb-4">
+            <label for="id_title" class="form-label">UPDATE TITLE</label>
+            {{ form.title }}
+            <div class="invalid-feedback">
+              Please provide an update title.
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <label for="id_content" class="form-label">UPDATE DESCRIPTION</label>
+            {{ form.content }}
+            <div class="form-text">Share what's new, what you've accomplished, and any challenges you're facing</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Attachment Flashcard -->
+      <div class="form-flashcard">
+        <div class="flashcard-header" onclick="toggleFlashcard(this.parentElement)">
+          <h2 class="flashcard-title"><i class="fas fa-paperclip me-2"></i> ATTACHMENTS</h2>
+          <i class="fas fa-chevron-down flashcard-icon"></i>
+        </div>
+        <div class="flashcard-content">
+          <div class="mb-4">
+            <label class="form-label">OPTIONAL FILE/ATTACHMENT</label>
+            <div class="file-upload-container">
+              <label for="id_attachment" class="file-upload-btn">
+                <i class="fas fa-cloud-upload-alt me-2"></i> CHOOSE FILE
+              </label>
+              {{ form.attachment }}
+              <div class="form-text mt-2">You can attach images, documents, or other files (max 10MB)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Submit Button -->
+      <div class="text-end mt-4">
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-save me-2"></i> SAVE UPDATE
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Flashcard toggle functionality
+  const flashcardHeaders = document.querySelectorAll('.flashcard-header');
+  
+  flashcardHeaders.forEach(header => {
+    header.addEventListener('click', function() {
+      const flashcard = this.parentElement;
+      const content = this.nextElementSibling;
+      const icon = this.querySelector('.flashcard-icon');
+      
+      // Toggle active class
+      flashcard.classList.toggle('active');
+      
+      // Toggle content visibility
+      if (flashcard.classList.contains('active')) {
+        content.style.display = 'block';
+        icon.style.transform = 'rotate(180deg)';
+      } else {
+        content.style.display = 'none';
+        icon.style.transform = 'rotate(0deg)';
+      }
+    });
+  });
+
+  // Initialize first flashcard as open
+  const firstFlashcard = document.querySelector('.form-flashcard');
+  if (firstFlashcard) {
+    firstFlashcard.classList.add('active');
+    firstFlashcard.querySelector('.flashcard-content').style.display = 'block';
+  }
+
+  // Form validation
+  const forms = document.querySelectorAll('.needs-validation');
+  
+  Array.prototype.slice.call(forms).forEach(function(form) {
+    form.addEventListener('submit', function(event) {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      
+      form.classList.add('was-validated');
+    }, false);
+  });
+  
+  // Animations
+  gsap.from(".form-header", {
+    y: -30,
+    opacity: 0,
+    duration: 0.8,
+    ease: "power2.out"
+  });
+  
+  gsap.from(".form-flashcard", {
+    y: 50,
+    opacity: 0,
+    duration: 0.6,
+    stagger: 0.15,
+    delay: 0.3,
+    ease: "back.out(1)"
+  });
+  
+  gsap.to(".submit-btn", {
+    boxShadow: "0 0 20px rgba(0, 206, 255, 0.5)",
+    duration: 2,
+    repeat: -1,
+    yoyo: true,
+    ease: "sine.inOut"
+  });
+});
+</script>
+{% endblock %}

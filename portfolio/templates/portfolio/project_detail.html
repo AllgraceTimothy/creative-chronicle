@@ -1,0 +1,625 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  /* Project Detail Container */
+  .project-detail-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+  
+  /* Project Header */
+  .project-header {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+  
+  .project-title {
+    font-size: 2.5rem;
+    background: linear-gradient(45deg, var(--accent1-color), var(--accent2-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 1rem;
+    font-family: 'Forte', sans-serif;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+  
+  /* Edit Button */
+  .edit-project-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: rgba(30, 42, 74, 0.8);
+    color: var(--accent1-color);
+    border: 1px solid var(--accent1-color);
+    border-radius: 6px;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition-base);
+    font-family: 'Ink Free', sans-serif;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .edit-project-btn:hover {
+    background: rgba(108, 92, 231, 0.2);
+    color: var(--accent2-color);
+    border-color: var(--accent2-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+  }
+  
+  .edit-project-btn:focus {
+    outline: 2px solid var(--accent1-color);
+    outline-offset: 2px;
+  }
+  
+  .edit-project-btn i {
+    font-size: 0.9rem;
+  }
+  
+  /* Project Metadata */
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    color: var(--text-secondary);
+    font-family: 'Lucida Handwriting', sans-serif;
+  }
+  
+  .project-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .project-meta-item i {
+    color: var(--accent2-color);
+  }
+  
+  /* Project Content Row */
+  .project-content-row {
+    display: flex;
+    gap: 2.5rem;
+    align-items: flex-start;
+    margin-bottom: 3rem;
+  }
+  
+  /* Project Image */
+  .project-image-container {
+    width: 50%;
+    max-width: 300px;
+    height: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 206, 255, 0.2);
+    position: relative;
+    border: 1px solid var(--border-color);
+    transition: var(--transition-base);
+    flex-shrink: 0;
+  }
+  
+  .project-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  
+  .project-image-container:hover {
+    box-shadow: 0 15px 35px rgba(0, 206, 255, 0.3);
+  }
+  
+  .project-image-container:hover .project-image {
+    transform: scale(1.03);
+  }
+  
+  /* Project Description */
+  .project-description {
+    width: 50%;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-primary);
+    padding: 1.5rem;
+    background: rgba(30, 42, 74, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border-left: 4px solid var(--accent1-color);
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  /* Project Links */
+  .project-links {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.8rem 1.8rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition-base);
+    font-family: 'Ink Free', sans-serif;
+    letter-spacing: 1px;
+  }
+  
+  .github-link {
+    background: rgba(30, 42, 74, 0.8);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+  }
+  
+  .demo-link {
+    background: linear-gradient(45deg, var(--accent1-color), var(--accent2-color));
+    color: var(--primary-color);
+  }
+  
+  .project-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 206, 255, 0.3);
+  }
+  
+  .project-link:focus {
+    outline: 2px solid var(--accent1-color);
+    outline-offset: 2px;
+  }
+  
+  .project-link i {
+    margin-right: 0.75rem;
+  }
+  
+  /* Updates Section */
+  .updates-section {
+    margin-top: 4rem;
+  }
+  
+  .updates-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(108, 92, 231, 0.3);
+  }
+  
+  .updates-title {
+    font-size: 1.8rem;
+    color: var(--accent1-color);
+    margin: 0;
+    font-family: 'Forte', sans-serif;
+    display: flex;
+    align-items: center;
+  }
+  
+  .add-update-btn {
+    background: linear-gradient(45deg, var(--accent1-color), var(--accent2-color));
+    color: var(--primary-color);
+    border: none;
+    border-radius: 6px;
+    padding: 0.8rem 1.8rem;
+    font-weight: 600;
+    transition: var(--transition-base);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    font-family: 'Ink Free', sans-serif;
+    letter-spacing: 1px;
+  }
+  
+  .add-update-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 206, 255, 0.4);
+  }
+  
+  .add-update-btn:focus {
+    outline: 2px solid var(--accent1-color);
+    outline-offset: 2px;
+  }
+  
+  /* Updates List */
+  .updates-list {
+    display: grid;
+    gap: 2rem;
+  }
+  
+  .update-card {
+    background: rgba(30, 42, 74, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 2rem;
+    border: 1px solid var(--border-color);
+    transition: var(--transition-base);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .update-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--accent1-color), var(--accent2-color));
+  }
+  
+  .update-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 206, 255, 0.2);
+  }
+  
+  .update-title {
+    font-size: 1.4rem;
+    color: var(--accent1-color);
+    margin-bottom: 1rem;
+    font-family: 'Forte', sans-serif;
+  }
+  
+  .update-description {
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  /* Update Images */
+  .update-image-container {
+    width: 100%;
+    max-width: 400px;
+    height: 300px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 0 auto 1.5rem;
+    border: 1px solid var(--border-color);
+    transition: var(--transition-base);
+  }
+  
+  .update-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.5s ease;
+  }
+  
+  .update-image-container:hover {
+    box-shadow: 0 8px 25px rgba(0, 206, 255, 0.2);
+  }
+  
+  .update-image-container:hover .update-image {
+    transform: scale(1.05);
+  }
+  
+  .update-meta {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Lucida Handwriting', sans-serif;
+  }
+  
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: rgba(30, 42, 74, 0.3);
+    border-radius: 12px;
+    border: 2px dashed var(--border-color);
+  }
+  
+  .empty-state-icon {
+    font-size: 3rem;
+    color: var(--accent2-color);
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+  
+  .empty-state-text {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    font-family: 'Lucida Handwriting', sans-serif;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .project-detail-container {
+      padding: 1.5rem;
+    }
+    
+    .project-title {
+      font-size: 2rem;
+    }
+    
+    .project-content-row {
+      flex-direction: column;
+    }
+    
+    .project-image-container,
+    .project-description {
+      width: 100%;
+      max-width: 100%;
+    }
+    
+    .project-image-container {
+      height: 250px;
+      margin-bottom: 1.5rem;
+    }
+    
+    .updates-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    
+    .update-card {
+      padding: 1.5rem;
+    }
+    
+    .project-links {
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .project-link,
+    .add-update-btn {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    .edit-project-btn {
+      position: static;
+      align-self: flex-end;
+      margin-bottom: 1rem;
+    }
+  }
+  
+  /* Print Styles */
+  @media print {
+    .project-detail-container {
+      padding: 0;
+      max-width: 100%;
+    }
+    
+    .project-title {
+      color: #000;
+      background: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+    }
+    
+    .project-content-row {
+      flex-direction: column;
+    }
+    
+    .project-image-container,
+    .update-image-container {
+      max-width: 100%;
+      height: auto;
+      box-shadow: none;
+    }
+    
+    .project-description,
+    .update-card {
+      background: none;
+      backdrop-filter: none;
+      box-shadow: none;
+      width: 100%;
+    }
+    
+    .project-link,
+    .add-update-btn,
+    .edit-project-btn {
+      display: none;
+    }
+  }
+</style>
+
+<div class="project-detail-container animate__animated animate__fadeIn">
+  <!-- Project Header Section -->
+  <header class="project-header">
+    <h1 class="project-title">{{ project.title }}</h1>
+    {% if project.created_by == request.user %}
+      <a href="{% url 'edit_project' project.id %}" class="edit-project-btn">
+        <i class="fas fa-edit"></i> Edit
+      </a>
+    {% endif %}
+
+    <div class="project-meta" aria-label="Project metadata">
+      <div class="project-meta-item">
+        <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+        <time datetime="{{ project.created_at|date:'Y-m-d' }}">Created {{ project.created_at|date:"M d, Y" }}</time>
+      </div>
+      <div class="project-meta-item">
+        <i class="fas fa-sync-alt" aria-hidden="true"></i>
+        <span>{{ project.updates.count }} update{{ project.updates.count|pluralize }}</span>
+      </div>
+    </div>
+    
+    <!-- Side-by-side thumbnail and description -->
+    <div class="project-content-row">
+      {% if project.thumbnail %}
+        <figure class="project-image-container">
+          <img src="{{ project.thumbnail.url }}" 
+               alt="{{ project.title }} thumbnail" 
+               class="project-image"
+               loading="lazy">
+        </figure>
+      {% endif %}
+      
+      <div class="project-description">
+        {{ project.description|linebreaks }}
+      </div>
+    </div>
+    
+    <div class="project-links">
+      {% if project.github_url %}
+        <a href="{{ project.github_url }}" 
+           target="_blank" 
+           rel="noopener noreferrer"
+           class="project-link github-link"
+           aria-label="View GitHub repository">
+          <i class="fab fa-github" aria-hidden="true"></i> GitHub Repository
+        </a>
+      {% endif %}
+      
+      {% if project.live_demo_url %}
+        <a href="{{ project.live_demo_url }}" 
+           target="_blank" 
+           rel="noopener noreferrer"
+           class="project-link demo-link"
+           aria-label="View live demo">
+          <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+        </a>
+      {% endif %}
+    </div>
+  </header>
+  
+  <!-- Updates Section -->
+  <section class="updates-section" aria-labelledby="updates-heading">
+    <div class="updates-header">
+      <h2 class="updates-title" id="updates-heading">
+        <i class="fas fa-history me-2" aria-hidden="true"></i>Project Updates
+      </h2>
+      {% if user.is_authenticated %}
+        <a href="{% url 'add-update' project.id %}" 
+           class="add-update-btn"
+           aria-label="Add project update">
+          <i class="fas fa-plus me-2" aria-hidden="true"></i>Add Update
+        </a>
+      {% endif %}
+    </div>
+    
+    <div class="updates-list">
+      {% if project.updates.all %}
+        {% for update in project.updates.all %}
+          <article class="update-card animate__animated animate__fadeInUp" 
+                   style="animation-delay: {{ forloop.counter|divisibleby:2|yesno:'0.1s,0.2s' }}"
+                   aria-labelledby="update-{{ update.id }}-title">
+            <h3 class="update-title" id="update-{{ update.id }}-title">{{ update.title }}</h3>
+            
+            {% if update.attachment %}
+              <figure class="update-image-container">
+                <img src="{{ update.attachment.url }}" 
+                     alt="{{ update.title }} image" 
+                     class="update-image"
+                     loading="lazy">
+              </figure>
+            {% endif %}
+            
+            <div class="update-description">
+              {{ update.content|linebreaks }}
+            </div>
+            
+            <div class="update-meta">
+              <i class="fas fa-clock" aria-hidden="true"></i>
+              <time datetime="{{ update.created_at|date:'Y-m-d' }}">Posted {{ update.created_at|date:"M d, Y" }}</time>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <i class="fas fa-inbox" aria-hidden="true"></i>
+          </div>
+          <h4 class="text-light">No Updates Yet</h4>
+          <p class="empty-state-text">Be the first to add an update to this project</p>
+          {% if user.is_authenticated %}
+            <a href="{% url 'add-update' project.id %}" 
+               class="add-update-btn"
+               aria-label="Add first project update">
+              <i class="fas fa-plus me-2" aria-hidden="true"></i>Add First Update
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Check if GSAP is loaded
+  if (typeof gsap !== 'undefined') {
+    // Animate project header
+    gsap.from(".project-header", {
+      y: -30,
+      opacity: 0,
+      duration: 0.8,
+      ease: "power2.out"
+    });
+    
+    // Animate updates on scroll
+    const updateCards = document.querySelectorAll('.update-card');
+    
+    updateCards.forEach((card, index) => {
+      gsap.from(card, {
+        y: 50,
+        opacity: 0,
+        duration: 0.6,
+        delay: index * 0.1,
+        scrollTrigger: {
+          trigger: card,
+          start: "top 85%",
+          toggleActions: "play none none none"
+        },
+        ease: "power2.out"
+      });
+    });
+    
+    // Pulsing effect for action buttons
+    gsap.to(".add-update-btn, .demo-link, .edit-project-btn", {
+      boxShadow: "0 0 15px rgba(0, 206, 255, 0.5)",
+      duration: 2,
+      repeat: -1,
+      yoyo: true,
+      ease: "sine.inOut"
+    });
+  }
+
+  // Lazy load images when they enter viewport
+  if ('IntersectionObserver' in window) {
+    const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+    
+    const imageObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const img = entry.target;
+          img.src = img.dataset.src || img.src;
+          imageObserver.unobserve(img);
+        }
+      });
+    });
+    
+    lazyImages.forEach(img => imageObserver.observe(img));
+  }
+
+  // Add keyboard navigation for interactive elements
+  const interactiveElements = document.querySelectorAll('a, button, [tabindex="0"]');
+  interactiveElements.forEach(el => {
+    el.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.click();
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

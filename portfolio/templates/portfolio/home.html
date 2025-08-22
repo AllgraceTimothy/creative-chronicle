@@ -1,0 +1,437 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+  <!-- Hero Section -->
+  <section class="text-center mb-5">
+    <h1 class="display-4 mb-3 cyber-title">CREATIVE CHRONICLE</h1>
+    <p class="lead text-light hero-description">
+      Your digital canvas to showcase and track the evolution of creative projects. 
+      Whether coding, designing, or innovating – document your journey with futuristic style.
+    </p>
+  </section>
+
+  <div class="cyber-divider my-5" aria-hidden="true"></div>
+
+  <!-- Projects Header -->
+  <header class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h2 class="m-0 text-light projects-heading">
+        <i class="fas fa-rocket me-2" aria-hidden="true"></i>FEATURED PROJECTS
+      </h2>
+      <p class="text-muted mb-0 projects-subheading">Explore cutting-edge creations from our community</p>
+    </div>
+    {% if user.is_authenticated %}
+      <a href="{% url 'add-project' %}" class="btn btn-primary glow" aria-label="Create new project">
+        <i class="fas fa-plus me-2" aria-hidden="true"></i>NEW PROJECT
+      </a>
+    {% endif %}
+  </header>
+
+  {% if projects %}
+    <!-- Projects Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" role="list">
+      {% for project in projects %}
+        <div class="col" role="listitem">
+          <article class="card project-card h-100 border-0 animate__animated animate__fadeInUp" 
+               style="animation-delay: {{ forloop.counter0|divisibleby:2|yesno:'0.1s,0.2s' }}">
+            {% if project.thumbnail %}
+              <div class="card-img-top overflow-hidden position-relative project-thumbnail">
+                <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" 
+                     class="img-fluid w-100 h-100 object-fit-cover" loading="lazy">
+              </div>
+            {% else %}
+              <div class="card-img-top bg-dark d-flex align-items-center justify-content-center project-thumbnail-placeholder" 
+                   aria-label="Project thumbnail placeholder">
+                <i class="fas fa-microchip fa-3x text-primary opacity-50" aria-hidden="true"></i>
+              </div>
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <h3 class="card-title mb-0 text-light">{{ project.title|upper }}</h3>
+                <time class="text-muted" datetime="{{ project.created_at|date:'Y-m-d' }}">{{ project.created_at|date:"M d, Y" }}</time>
+              </div>
+              <p class="card-text text-light opacity-85 mb-4 flex-grow-1 project-description">
+                {{ project.description|truncatewords:20 }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center mt-auto">
+                <a href="{% url 'project-detail' project.id %}" class="btn btn-outline-primary btn-sm" aria-label="View project details">
+                  <i class="fas fa-eye me-1" aria-hidden="true"></i> DETAILS
+                </a>
+                <a href="{% url 'profile' project.created_by.id %}" class="project-author">
+                  <div class="d-flex align-items-center">
+                    <img src="{% if project.created_by.profile_pic %}{{ project.created_by.profile_pic.url }}{% else %}https://ui-avatars.com/api/?name={{ project.created_by.username }}&background=random{% endif %}" 
+                         alt="{{ project.created_by.username }}'s profile picture" 
+                         class="rounded-circle me-2" width="28" height="28" loading="lazy">
+                    <small class="text-muted">@{{ project.created_by.username }}</small>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Project pagination" class="mt-5">
+      <ul class="pagination justify-content-center">
+        <li class="page-item disabled">
+          <span class="page-link bg-transparent border-secondary text-light" tabindex="-1" aria-disabled="true">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            <span class="sr-only">Previous</span>
+          </span>
+        </li>
+        <li class="page-item active" aria-current="page">
+          <span class="page-link bg-primary border-primary">1</span>
+        </li>
+        <li class="page-item"><a class="page-link bg-transparent border-secondary text-light" href="#">2</a></li>
+        <li class="page-item"><a class="page-link bg-transparent border-secondary text-light" href="#">3</a></li>
+        <li class="page-item">
+          <a class="page-link bg-transparent border-secondary text-light" href="#" aria-label="Next">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-5 animate__animated animate__fadeIn">
+      <div class="empty-state-icon mb-4">
+        <div class="cyber-circle" aria-hidden="true"></div>
+        <div class="position-absolute top-50 start-50 translate-middle">
+          <i class="fas fa-plus text-primary fa-2x" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h3 class="text-light mb-3">NO PROJECTS FOUND</h3>
+      <p class="text-muted mb-4">Initiate your first creative deployment</p>
+      {% if user.is_authenticated %}
+        <a href="{% url 'add-project' %}" class="btn btn-primary glow" aria-label="Create your first project">
+          <i class="fas fa-plus me-2" aria-hidden="true"></i>CREATE PROJECT
+        </a>
+      {% else %}
+        <div class="d-inline-block">
+          <a href="{% url 'login' %}" class="btn btn-primary me-2 glow" aria-label="Login to create projects">
+            <i class="fas fa-sign-in-alt me-2" aria-hidden="true"></i>LOGIN
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  /* Typography */
+  .cyber-title {
+    font-family: 'Forte', 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent1-color);
+    text-shadow: 0 0 10px rgba(0, 206, 255, 0.5);
+    position: relative;
+    display: inline-block;
+  }
+  
+  .cyber-title::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent1-color), var(--accent2-color));
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: titleUnderline 1.5s ease-out forwards;
+  }
+  
+  .hero-description {
+    line-height: 1.8;
+    max-width: 800px;
+    margin: 0 auto;
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  .projects-heading {
+    font-family: 'Poppins', sans-serif;
+  }
+  
+  .projects-subheading,
+  .project-category,
+  .project-comments {
+    font-family: 'Lucida Handwriting', sans-serif;
+  }
+  
+  .card-title {
+    font-family: 'Poppins', cursive;
+  }
+  
+  .project-description {
+    line-height: 1.6;
+    font-size: 0.85rem;
+    font-family: 'Segoe Print', sans-serif;
+  }
+  
+  @keyframes titleUnderline {
+    to { transform: scaleX(1); }
+  }
+  
+  /* Divider */
+  .cyber-divider {
+    height: 1px;
+    background: linear-gradient(90deg, 
+      transparent, 
+      var(--accent1-color), 
+      var(--accent2-color), 
+      transparent);
+    margin: 20px 0;
+    opacity: 0.3;
+  }
+  
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent1-color), var(--accent2-color));
+    border: none;
+    color: var(--primary-color);
+    font-family: 'Ink Free', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: var(--transition-base);
+  }
+  
+  .btn-outline-primary {
+    border: 1px solid var(--accent1-color);
+    color: var(--accent1-color);
+    background-color: transparent;
+    font-family: 'Ink Free', sans-serif;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: var(--transition-base);
+  }
+  
+  .btn-outline-primary:hover {
+    background-color: rgba(0, 206, 255, 0.1);
+    color: var(--accent1-color);
+    border-color: var(--accent1-color);
+  }
+  
+  /* Project Cards */
+  .project-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    transition: var(--transition-base);
+    overflow: hidden;
+    border-radius: 8px !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  }
+  
+  .project-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(0, 206, 255, 0.2) !important;
+    border-color: var(--accent1-color);
+  }
+  
+  .project-thumbnail {
+    height: 200px;
+  }
+  
+  .project-thumbnail-placeholder {
+    height: 200px;
+    background: linear-gradient(135deg, var(--primary-color), #121225);
+  }
+  
+  .object-fit-cover {
+    object-fit: cover;
+  }
+  
+  /* Empty State */
+  .empty-state-icon {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 2rem;
+  }
+  
+  .cyber-circle {
+    width: 100px;
+    height: 100px;
+    border: 2px dashed var(--accent1-color);
+    border-radius: 50%;
+    opacity: 0.3;
+    animation: rotate 20s linear infinite;
+  }
+  
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  /* Glow Effects */
+  .glow {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .glow::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(0, 206, 255, 0.4), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .glow:hover::after {
+    opacity: 1;
+  }
+  
+  /* Pagination */
+  .page-link {
+    transition: var(--transition-base);
+    font-family: 'Ink Free', sans-serif;
+  }
+  
+  .page-link:hover {
+    background-color: rgba(0, 206, 255, 0.1) !important;
+    color: var(--accent1-color) !important;
+  }
+  
+  /* Text Colors */
+  .text-muted {
+    color: var(--text-secondary) !important;
+    font-size: 0.8rem;
+  }
+  
+  /* Accessibility Focus Styles */
+  .project-card:focus-within {
+    outline: 2px solid var(--accent1-color);
+    outline-offset: 2px;
+    transform: translateY(-5px);
+  }
+  
+  /* Responsive Adjustments */
+  @media (max-width: 768px) {
+    .hero-description {
+      font-size: 0.95rem;
+    }
+    
+    .projects-heading {
+      font-size: 1.5rem;
+    }
+    
+    .project-thumbnail,
+    .project-thumbnail-placeholder {
+      height: 150px;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .cyber-title {
+      font-size: 2rem;
+    }
+    
+    .projects-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Check if GSAP is loaded
+    if (typeof gsap !== 'undefined') {
+      // Enhanced card animations
+      const projectCards = document.querySelectorAll('.project-card');
+      
+      projectCards.forEach((card, index) => {
+        // Initial animation
+        gsap.from(card, {
+          y: 30,
+          opacity: 0,
+          duration: 0.6,
+          delay: index * 0.05,
+          ease: "power2.out"
+        });
+        
+        // Hover animation
+        card.addEventListener('mouseenter', () => {
+          gsap.to(card, {
+            y: -5,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          
+          // Add cyber glow
+          gsap.to(card, {
+            boxShadow: "0 10px 25px rgba(0, 206, 255, 0.3)",
+            borderColor: "var(--accent1-color)",
+            duration: 0.3
+          });
+        });
+        
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, {
+            y: 0,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          
+          // Remove glow
+          gsap.to(card, {
+            boxShadow: "0 5px 15px rgba(0, 0, 0, 0.2)",
+            borderColor: "var(--border-color)",
+            duration: 0.3
+          });
+        });
+      });
+      
+      // Animate the welcome text
+      gsap.from(".cyber-title", {
+        y: -20,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power2.out"
+      });
+      
+      gsap.from(".hero-description", {
+        y: 20,
+        opacity: 0,
+        duration: 0.8,
+        delay: 0.2,
+        ease: "power2.out"
+      });
+    } else {
+      // Fallback if GSAP isn't loaded
+      const animatedElements = document.querySelectorAll('.animate__animated');
+      animatedElements.forEach(el => {
+        el.style.opacity = 1;
+      });
+    }
+    
+    // Lazy load images when they enter viewport
+    if ('IntersectionObserver' in window) {
+      const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+      
+      const imageObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            img.src = img.dataset.src || img.src;
+            imageObserver.unobserve(img);
+          }
+        });
+      });
+      
+      lazyImages.forEach(img => imageObserver.observe(img));
+    }
+  });
+</script>
+{% endblock %}
